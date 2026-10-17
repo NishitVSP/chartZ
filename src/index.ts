@@ -1,6 +1,8 @@
 export type {
   Candle,
   CandleStyle,
+  Chart,
+  ChartEvents,
   ChartLabels,
   ChartOptions,
   ChartTheme,
@@ -10,6 +12,7 @@ export type {
   PriceLine,
   Time,
 } from './core/types.ts';
+export { createChart } from './createChart.ts';
 export { bucketStart, IST_OFFSET_MS, INTERVAL_MS } from './core/time.ts';
 export type { IntervalId } from './core/time.ts';
 export { heikinAshi } from './core/heikinAshi.ts';

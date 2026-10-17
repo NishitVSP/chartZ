@@ -35,6 +35,7 @@ export interface ChartLabels {
   close: string;
   change: string;
   noData: string;
+  heikinAshi: string;
 }
 
 export interface ChartOptions {
@@ -75,3 +76,33 @@ export type IndicatorSpec =
   | { id: string; type: 'bollinger'; period: number; stdDev: number; color: string }
   | { id: string; type: 'rsi'; period: number; color: string }
   | { id: string; type: 'macd'; fast: number; slow: number; signal: number; color: string; signalColor: string };
+
+export interface ChartEvents {
+  /** The user scrolled near the oldest loaded candle; load more and call prependData. */
+  needMore: (oldest: Time) => void;
+  /** A slot ended on the live side (the forming candle became closed). */
+  candleClosed: (candle: Candle) => void;
+  /** The view left or returned to the live edge. */
+  liveChange: (atLive: boolean) => void;
+  /** The candle under the crosshair, or null when the crosshair hides. */
+  crosshair: (candle: Candle | null) => void;
+}
+
+export interface Chart {
+  /** Replace everything: closed candles (oldest first), the forming one, and whether older ones exist. */
+  setData(closed: readonly Candle[], forming: Candle | null, hasMore: boolean): void;
+  /** Older candles from paging back. Keeps the view still. */
+  prependData(older: readonly Candle[], hasMore: boolean): void;
+  /** Overwrite closed candles that have the same t (server reconciliation). Unknown t are ignored. */
+  replaceClosed(candles: readonly Candle[]): void;
+  /** A live price at (server) time `time`. */
+  applyTick(price: number, time: Time): void;
+  setOptions(patch: Partial<ChartOptions>): void;
+  setPriceLines(lines: readonly PriceLine[]): void;
+  setMarkers(markers: readonly Marker[]): void;
+  scrollToLive(): void;
+  /** Fit every loaded candle into view. */
+  fitAll(): void;
+  on<E extends keyof ChartEvents>(event: E, listener: ChartEvents[E]): () => void;
+  destroy(): void;
+}

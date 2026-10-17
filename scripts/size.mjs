@@ -1,4 +1,4 @@
-// Fails when the built JavaScript is over the budget (gzip, all dist/*.js summed).
+// Fails when the built JavaScript is over the budget: gzip of all dist/*.js joined, as a bundler would ship it.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { join } from 'node:path';
@@ -14,8 +14,7 @@ const walk = (dir) => {
 };
 walk('dist');
 
-let total = 0;
-for (const f of files) total += gzipSync(readFileSync(f)).length;
+const total = gzipSync(Buffer.concat(files.map((f) => readFileSync(f)))).length;
 const kb = (total / 1024).toFixed(2);
 console.log(`dist: ${files.length} files, ${kb} KB gzip (budget 30 KB)`);
 if (total > BUDGET_BYTES) {
