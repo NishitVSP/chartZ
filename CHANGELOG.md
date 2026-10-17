@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.3.0
+- Drawing tools: horizontal line, trend line, ray, zone (rectangle), Fibonacci retracement, note and a ruler (`setDrawingTool`). Tap or click to place points, or press and drag; pick a drawing to move it, drag a point of it, recolour it or delete it. Drawings are held by time and price, so they stay put when the candle size changes. The host saves them (`drawingsChange`, `setDrawings`) and answers `drawingEdit` for a note's words.
+
 ## 0.2.0
 - Indicators: `setIndicators` with SMA, EMA, Bollinger Bands (over the candles), RSI and MACD (own panes). Calculated from every loaded close including the forming candle, one step per live tick; the legend shows each value and the crosshair reads a pane's own value.
 

@@ -2,6 +2,9 @@ export type {
   Candle,
   CandleStyle,
   Chart,
+  Drawing,
+  DrawingKind,
+  DrawingTool,
   ChartEvents,
   ChartLabels,
   ChartOptions,
@@ -9,6 +12,7 @@ export type {
   ChartType,
   IndicatorSpec,
   Marker,
+  Point,
   PriceLine,
   Time,
 } from './core/types.ts';
@@ -18,4 +22,4 @@ export type { IntervalId } from './core/time.ts';
 export { heikinAshi } from './core/heikinAshi.ts';
 export { zuttoraTheme } from './theme.ts';
 
-export const VERSION = 'zuttora-charts@0.2.0';
+export const VERSION = 'zuttora-charts@0.3.0';
