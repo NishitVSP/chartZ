@@ -3,6 +3,8 @@ import type { PriceRange, PriceScale } from '../core/priceScale.ts';
 import type { TimeLabel } from '../core/timeLabels.ts';
 import type { CandleStyle, ChartTheme, ChartType, Marker, PriceLine } from '../core/types.ts';
 import type { Viewport } from '../core/viewport.ts';
+import type { IndicatorEntry } from '../core/indicatorSet.ts';
+import type { SubPane } from './indicatorFrame.ts';
 
 export type Ctx = CanvasRenderingContext2D;
 
@@ -46,6 +48,9 @@ export interface Frame {
   timeLabels: TimeLabel[];
   lines: readonly PriceLine[];
   markers: readonly Marker[];
+  /** Indicators drawn over the candles, and the sub panes under them. */
+  overlays: readonly IndicatorEntry[];
+  subs: readonly SubPane[];
   fmt: (v: number) => string;
   font: string;
   noDataText: string;

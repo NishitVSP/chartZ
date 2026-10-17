@@ -7,6 +7,8 @@ export interface LegendInput {
   notes: readonly string[];
   /** Shown under the values, for example "Heikin-Ashi (smoothed)". */
   caption: string | null;
+  /** One readout per indicator at that candle, each in its own colour. */
+  indicators: readonly { text: string; color: string }[];
 }
 
 /**
@@ -17,13 +19,16 @@ export class Legend {
   readonly el: HTMLDivElement;
   private line: HTMLDivElement;
   private extra: HTMLDivElement;
+  private readings: HTMLDivElement;
 
   constructor(doc: Document, theme: ChartTheme) {
     this.el = doc.createElement('div');
     this.line = doc.createElement('div');
     this.extra = doc.createElement('div');
+    this.readings = doc.createElement('div');
     this.line.style.cssText = 'display:flex;flex-wrap:wrap;column-gap:12px';
-    this.el.append(this.line, this.extra);
+    this.readings.style.cssText = 'display:flex;flex-wrap:wrap;column-gap:12px';
+    this.el.append(this.line, this.readings, this.extra);
     this.el.setAttribute('aria-live', 'off');
     this.applyTheme(theme);
   }
@@ -47,6 +52,7 @@ export class Legend {
     const k = input.candle;
     this.line.textContent = '';
     this.extra.textContent = '';
+    this.readings.textContent = '';
     if (!k) return;
     const parts: [string, number][] = [
       [labels.open, k.o],
@@ -65,6 +71,12 @@ export class Legend {
     change.textContent = `${ch.arrow} ${ch.amount} (${ch.percent})`.trim();
     change.style.color = ch.direction > 0 ? theme.up : ch.direction < 0 ? theme.down : theme.textMuted;
     this.line.append(change);
+    for (const r of input.indicators) {
+      const span = doc.createElement('span');
+      span.textContent = r.text;
+      span.style.color = r.color;
+      this.readings.append(span);
+    }
     const lines = input.caption ? [input.caption, ...input.notes] : [...input.notes];
     this.extra.textContent = lines.join('\n');
     this.extra.style.color = theme.textMuted;

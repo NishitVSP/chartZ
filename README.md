@@ -20,7 +20,20 @@ chart.on('needMore', (oldest) => { /* load older candles, then chart.prependData
 chart.on('liveChange', (atLive) => { /* show or hide a "Go to live" button */ });
 ```
 
-Also: `replaceClosed`, `setOptions`, `setPriceLines`, `setMarkers`, `scrollToLive`, `fitAll`, `destroy`.
+Also: `replaceClosed`, `setOptions`, `setPriceLines`, `setMarkers`, `setIndicators`, `setDrawingTool`, `setDrawings`, `getDrawings`, `updateDrawing`, `deleteSelected`, `clearDrawings`, `setDrawingColor`, `scrollToLive`, `fitAll`, `destroy`.
+
+Drawing tools (`setDrawingTool(tool)`): `hline`, `trend`, `ray`, `rect`, `fib`, `note` and `measure` (a ruler that is never saved). Tap or click to place each point, or press and drag. A finished drawing is picked; drag it to move it, drag a square to move one point, `Delete` removes it, `Escape` backs out. Drawings sit at a time and a price, so they stay in place when the candle size changes.
+The host owns saving: listen to `drawingsChange(list)`, store it, and restore with `setDrawings(list)`. `drawingEdit(drawing)` fires when a note needs its words (`updateDrawing(id, { text })`); `drawProgress` tells a hint line how far along the trader is; `setDrawingColor(color)` colours the next drawing and the picked one.
+
+Indicators (`setIndicators(specs)`, diffed by `id`): `sma`, `ema` and `bollinger` are drawn over the candles; `rsi` and `macd` get their own pane under the price.
+They are calculated from every loaded close, the forming candle included, so they move live.
+
+```js
+chart.setIndicators([
+  { id: 'sma20', type: 'sma', period: 20, color: '#FFD34D' },
+  { id: 'rsi', type: 'rsi', period: 14, color: '#C792EA' },
+]);
+```
 
 Gestures: drag to pan, wheel or pinch to zoom, press and hold (touch) or hover (mouse) for the
 crosshair, drag the price axis to scale it, double-click or double-tap to reset, arrow keys, `+`/`-`,
@@ -31,7 +44,8 @@ crosshair, drag the price axis to scale it, double-click or double-tap to reset,
 | | |
 |---|---|
 | Core, rendering, interaction (M3 to M5) | done |
-| Indicators (M8) | `0.2.0` |
+| Indicators (M8) | done, `0.2.0` |
+| Drawing tools (M9) | done, `0.3.0` |
 | Published to npm | after review (needs the `NPM_TOKEN` secret) |
 
 ## Develop

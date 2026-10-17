@@ -19,7 +19,8 @@ export function attachInteraction(host: ChartHost): void {
       const l = host.layout();
       if (!l || x < 0 || y < 0 || x > l.width || y > l.height) return 'outside';
       if (y >= l.timeTop) return 'time';
-      return x < l.plotRight ? 'plot' : 'axis';
+      if (x >= l.plotRight) return y < l.mainTop + l.mainHeight ? 'axis' : 'outside'; // a sub pane's labels are not a handle
+      return 'plot';
     },
     panBy(dx) {
       s.vp.panBy(dx);
@@ -55,8 +56,10 @@ export function attachInteraction(host: ChartHost): void {
     return { id: e.pointerId, type: e.pointerType, x: e.clientX - r.left, y: e.clientY - r.top, button: e.button };
   };
 
+  // Drawing comes first: an armed tool, or a press on a drawing, is not a pan.
   const onDown = (e: PointerEvent): void => {
-    if (gestures.down(local(e))) {
+    const input = local(e);
+    if (host.draw.down(input) || gestures.down(input)) {
       try {
         root.setPointerCapture(e.pointerId);
       } catch {
@@ -65,16 +68,25 @@ export function attachInteraction(host: ChartHost): void {
       root.focus({ preventScroll: true });
     }
   };
-  const onMove = (e: PointerEvent): void => gestures.move(local(e));
+  const onMove = (e: PointerEvent): void => {
+    const input = local(e);
+    if (host.draw.move(input)) return;
+    root.style.cursor = host.draw.cursor(input.x, input.y);
+    gestures.move(input);
+  };
   const onUp = (e: PointerEvent): void => {
-    gestures.up(local(e));
+    const input = local(e);
+    if (!host.draw.up(input)) gestures.up(input);
     try {
       root.releasePointerCapture(e.pointerId);
     } catch {
       // Already released.
     }
   };
-  const onCancel = (e: PointerEvent): void => gestures.cancel(local(e));
+  const onCancel = (e: PointerEvent): void => {
+    host.draw.cancel(local(e));
+    gestures.cancel(local(e));
+  };
   const onLeave = (e: PointerEvent): void => {
     if (e.pointerType !== 'touch') gestures.leave();
   };
@@ -93,19 +105,21 @@ export function attachInteraction(host: ChartHost): void {
   };
 
   const onKey = (e: KeyboardEvent): void => {
-    const used = handleKey(e, {
-      barSpacing: () => s.vp.barSpacing,
-      plotCentre: () => (s.vp.plotLeft + s.vp.plotRight) / 2,
-      panBy: target.panBy,
-      zoomAt: target.zoomAt,
-      scrollToLive: () => host.scrollToLive(),
-      goToOldest: () => {
-        s.vp.setRightIndex(s.vp.plotWidth / s.vp.barSpacing);
-        changed();
-      },
-      hideCrosshair: target.hideCrosshair,
-      crosshairVisible: () => s.crosshair !== null,
-    });
+    const used =
+      host.draw.key(e.key) ||
+      handleKey(e, {
+        barSpacing: () => s.vp.barSpacing,
+        plotCentre: () => (s.vp.plotLeft + s.vp.plotRight) / 2,
+        panBy: target.panBy,
+        zoomAt: target.zoomAt,
+        scrollToLive: () => host.scrollToLive(),
+        goToOldest: () => {
+          s.vp.setRightIndex(s.vp.plotWidth / s.vp.barSpacing);
+          changed();
+        },
+        hideCrosshair: target.hideCrosshair,
+        crosshairVisible: () => s.crosshair !== null,
+      });
     if (used) {
       e.preventDefault();
       e.stopPropagation();

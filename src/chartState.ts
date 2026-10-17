@@ -1,5 +1,9 @@
 import { CandleSeries } from './core/series.ts';
 import { PriceScale } from './core/priceScale.ts';
+import type { Drawing } from './core/drawings.ts';
+import { IndicatorSet } from './core/indicatorSet.ts';
+import { createDrawState } from './draw/controller.ts';
+import type { DrawState } from './draw/controller.ts';
 import { MoreGate, Viewport } from './core/viewport.ts';
 import type { ChartLabels, ChartOptions, Marker, PriceLine } from './core/types.ts';
 import { HeikinBars, SeriesBars } from './render/bars.ts';
@@ -54,6 +58,9 @@ export interface ChartState {
   moreGate: MoreGate;
   lines: readonly PriceLine[];
   markers: readonly Marker[];
+  indicators: IndicatorSet;
+  drawings: Drawing[];
+  draw: DrawState;
   rangeMin: Tween;
   rangeMax: Tween;
   rangeReady: boolean;
@@ -82,6 +89,9 @@ export function createState(options: ResolvedOptions): ChartState {
     moreGate: new MoreGate(),
     lines: [],
     markers: [],
+    indicators: new IndicatorSet(),
+    drawings: [],
+    draw: createDrawState(options.theme.accent),
     rangeMin: new Tween(0),
     rangeMax: new Tween(1),
     rangeReady: false,
