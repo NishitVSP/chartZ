@@ -1,4 +1,4 @@
-import type { Chart, ChartEvents, ChartOptions, Marker, PriceLine } from './core/types.ts';
+import type { Chart, ChartEvents, ChartOptions, IndicatorSpec, Marker, PriceLine } from './core/types.ts';
 import { Emitter } from './core/emitter.ts';
 import { buildDom } from './dom/root.ts';
 import { watchEnvironment } from './dom/environment.ts';
@@ -104,6 +104,7 @@ export function createChartCore(container: HTMLElement, options: ChartOptions): 
       const keepT = hadData && !wasLive ? s.series.timeAt(Math.min(edge, s.series.lastIndex())) : null;
       s.series.setData(closed, forming, hasMore);
       s.haBars.rebuild();
+      s.indicators.rebuild(s.series);
       s.vp.setLastIndex(s.series.lastIndex());
       s.moreGate.clear();
       s.closeTween.jump(forming ? forming.c : 0);
@@ -126,6 +127,7 @@ export function createChartCore(container: HTMLElement, options: ChartOptions): 
       if (added > 0) {
         s.vp.onPrepend(added);
         s.haBars.rebuild();
+        s.indicators.rebuild(s.series);
       }
       s.moreGate.clear();
       updateLegend();
@@ -136,6 +138,7 @@ export function createChartCore(container: HTMLElement, options: ChartOptions): 
       if (destroyed) return;
       if (s.series.replaceClosed(candles) > 0) {
         s.haBars.rebuild();
+        s.indicators.rebuild(s.series);
         updateLegend();
         invalidateAll();
       }
@@ -145,6 +148,7 @@ export function createChartCore(container: HTMLElement, options: ChartOptions): 
       if (destroyed) return;
       const r = s.series.applyTick(price, time, s.options.intervalMs, s.options.tzOffsetMs);
       if (r.kind === 'ignored') return;
+      s.indicators.onTick(s.series, r);
       const t = animNow();
       if (r.kind === 'updated') {
         s.closeTween.set(price, t, s.options.reducedMotion ? 0 : CLOSE_TWEEN_MS);
@@ -189,6 +193,14 @@ export function createChartCore(container: HTMLElement, options: ChartOptions): 
       s.markers = markers.slice();
       updateLegend();
       invalidate('main');
+    },
+
+    setIndicators(specs: readonly IndicatorSpec[]) {
+      if (destroyed) return;
+      s.indicators.setSpecs(specs, s.series);
+      s.rangeReady = false;
+      updateLegend();
+      invalidateAll();
     },
 
     scrollToLive() {

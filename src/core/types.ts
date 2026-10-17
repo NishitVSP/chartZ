@@ -100,6 +100,8 @@ export interface Chart {
   setOptions(patch: Partial<ChartOptions>): void;
   setPriceLines(lines: readonly PriceLine[]): void;
   setMarkers(markers: readonly Marker[]): void;
+  /** The indicators to show. Diffed by `id`: one that is unchanged keeps its state. */
+  setIndicators(specs: readonly IndicatorSpec[]): void;
   scrollToLive(): void;
   /** Fit every loaded candle into view. */
   fitAll(): void;

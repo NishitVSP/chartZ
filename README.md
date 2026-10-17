@@ -20,7 +20,17 @@ chart.on('needMore', (oldest) => { /* load older candles, then chart.prependData
 chart.on('liveChange', (atLive) => { /* show or hide a "Go to live" button */ });
 ```
 
-Also: `replaceClosed`, `setOptions`, `setPriceLines`, `setMarkers`, `scrollToLive`, `fitAll`, `destroy`.
+Also: `replaceClosed`, `setOptions`, `setPriceLines`, `setMarkers`, `setIndicators`, `scrollToLive`, `fitAll`, `destroy`.
+
+Indicators (`setIndicators(specs)`, diffed by `id`): `sma`, `ema` and `bollinger` are drawn over the candles; `rsi` and `macd` get their own pane under the price.
+They are calculated from every loaded close, the forming candle included, so they move live.
+
+```js
+chart.setIndicators([
+  { id: 'sma20', type: 'sma', period: 20, color: '#FFD34D' },
+  { id: 'rsi', type: 'rsi', period: 14, color: '#C792EA' },
+]);
+```
 
 Gestures: drag to pan, wheel or pinch to zoom, press and hold (touch) or hover (mouse) for the
 crosshair, drag the price axis to scale it, double-click or double-tap to reset, arrow keys, `+`/`-`,
@@ -31,7 +41,7 @@ crosshair, drag the price axis to scale it, double-click or double-tap to reset,
 | | |
 |---|---|
 | Core, rendering, interaction (M3 to M5) | done |
-| Indicators (M8) | `0.2.0` |
+| Indicators (M8) | done, `0.2.0` |
 | Published to npm | after review (needs the `NPM_TOKEN` secret) |
 
 ## Develop

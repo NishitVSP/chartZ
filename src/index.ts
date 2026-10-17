@@ -7,6 +7,7 @@ export type {
   ChartOptions,
   ChartTheme,
   ChartType,
+  IndicatorSpec,
   Marker,
   PriceLine,
   Time,
@@ -17,4 +18,4 @@ export type { IntervalId } from './core/time.ts';
 export { heikinAshi } from './core/heikinAshi.ts';
 export { zuttoraTheme } from './theme.ts';
 
-export const VERSION = 'zuttora-charts@0.1.0';
+export const VERSION = 'zuttora-charts@0.2.0';

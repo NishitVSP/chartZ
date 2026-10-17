@@ -5,6 +5,7 @@ import { pickTimeLabels } from '../core/timeLabels.ts';
 import type { ChartState } from '../chartState.ts';
 import type { BarSource, Ctx, Frame, Ohlc } from './frame.ts';
 import { fontOf } from './frame.ts';
+import { buildSubPanes, mainExtremes } from './indicatorFrame.ts';
 import { computeLayout } from './layout.ts';
 
 export const RANGE_TWEEN_MS = 150;
@@ -52,7 +53,7 @@ export function buildFrame(s: ChartState, ctx: Ctx, animNow: number): Built {
   const theme = o.theme;
   const reduced = o.reducedMotion;
   const font = fontOf(theme);
-  const layout = computeLayout(s.width, s.height, s.axisWidth, 0);
+  const layout = computeLayout(s.width, s.height, s.axisWidth, s.indicators.subCount);
   s.vp.setPlot(layout.plotLeft, layout.plotRight);
   s.scale.setPane(layout.mainTop, layout.mainHeight);
 
@@ -69,11 +70,18 @@ export function buildFrame(s: ChartState, ctx: Ctx, animNow: number): Built {
   if (s.closeTween.active(animNow)) animating = true;
 
   const vis = s.vp.visibleRange();
+  const overlays = s.indicators.main();
   if (s.scale.manual) {
     s.rangeMin.jump(s.scale.min);
     s.rangeMax.jump(s.scale.max);
   } else if (vis) {
-    const target = autoRange(extremes(src, vis.from, vis.to), [], s.lines, o.minMove);
+    const bars = extremes(src, vis.from, vis.to);
+    const ind = mainExtremes(overlays, vis.from, vis.to);
+    if (ind) {
+      bars.min = Math.min(bars.min, ind.min);
+      bars.max = Math.max(bars.max, ind.max);
+    }
+    const target = autoRange(bars, [], s.lines, o.minMove);
     if (!s.rangeReady || reduced) {
       s.rangeMin.jump(target.min);
       s.rangeMax.jump(target.max);
@@ -122,6 +130,8 @@ export function buildFrame(s: ChartState, ctx: Ctx, animNow: number): Built {
     timeLabels,
     lines: s.lines,
     markers: s.markers,
+    overlays,
+    subs: vis ? buildSubPanes(s.indicators.subs(), layout, vis.from, vis.to) : [],
     fmt,
     font,
     noDataText: o.labels.noData,

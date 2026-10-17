@@ -60,6 +60,17 @@
     });
     window.chart = chart;
 
+    const INDICATORS = {
+      sma20: { id: 'sma20', type: 'sma', period: 20, color: '#FFD34D' },
+      sma50: { id: 'sma50', type: 'sma', period: 50, color: '#6EA8FF' },
+      ema20: { id: 'ema20', type: 'ema', period: 20, color: '#C792EA' },
+      bb: { id: 'bb', type: 'bollinger', period: 20, stdDev: 2, color: '#6EA8FF' },
+      rsi: { id: 'rsi', type: 'rsi', period: 14, color: '#C792EA' },
+      macd: { id: 'macd', type: 'macd', fast: 12, slow: 26, signal: 9, color: '#6EA8FF', signalColor: '#FFD34D' },
+    };
+    const on = new Set((params.get('ind') || '').split(',').filter((k) => k in INDICATORS));
+    const applyIndicators = () => chart.setIndicators(Object.keys(INDICATORS).filter((k) => on.has(k)).map((k) => INDICATORS[k]));
+
     function load() {
       const ms = INTERVAL_MS[intervalId];
       chart.setOptions({ intervalMs: ms, type });
@@ -74,6 +85,7 @@
       bar.textContent = '';
       for (const id of Object.keys(INTERVAL_MS)) bar.append(btn(id, id === intervalId, () => { intervalId = id; load(); }));
       for (const t of ['candles', 'line', 'area', 'heikinAshi']) bar.append(btn(t, t === type, () => { type = t; load(); }));
+      for (const k of Object.keys(INDICATORS)) bar.append(btn(k, on.has(k), () => { if (on.has(k)) on.delete(k); else on.add(k); applyIndicators(); render(); }));
       bar.append(btn('go live', false, () => chart.scrollToLive()), btn('fit all', false, () => chart.fitAll()));
       const info = document.createElement('span'); info.id = 'info'; info.textContent = 'live'; bar.append(info);
     }
@@ -81,6 +93,7 @@
       const b = document.createElement('button'); b.textContent = label; b.setAttribute('aria-pressed', String(pressed)); b.onclick = fn; return b;
     }
     load();
+    applyIndicators();
 
     let p = price;
     setInterval(() => {

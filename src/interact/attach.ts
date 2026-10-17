@@ -19,7 +19,8 @@ export function attachInteraction(host: ChartHost): void {
       const l = host.layout();
       if (!l || x < 0 || y < 0 || x > l.width || y > l.height) return 'outside';
       if (y >= l.timeTop) return 'time';
-      return x < l.plotRight ? 'plot' : 'axis';
+      if (x >= l.plotRight) return y < l.mainTop + l.mainHeight ? 'axis' : 'outside'; // a sub pane's labels are not a handle
+      return 'plot';
     },
     panBy(dx) {
       s.vp.panBy(dx);

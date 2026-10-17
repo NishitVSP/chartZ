@@ -1,6 +1,7 @@
 import { priceFormatter } from '../core/format.ts';
 import type { Candle } from '../core/types.ts';
 import type { ChartState } from '../chartState.ts';
+import { indicatorReadings } from './indicatorReadings.ts';
 import type { Legend } from './legend.ts';
 
 /** The candle under the crosshair, or null when the crosshair is hidden. */
@@ -23,12 +24,18 @@ export function syncLegend(s: ChartState, legend: Legend): void {
   if (candle) {
     for (const m of s.markers) if (m.tooltip && s.series.indexAtTime(m.t) === idx) notes.push(m.tooltip);
   }
+  const fmt = priceFormatter(o.priceDecimals, o.locale);
   legend.update(
-    { candle, notes, caption: o.type === 'heikinAshi' ? o.labels.heikinAshi : null },
+    {
+      candle,
+      notes,
+      caption: o.type === 'heikinAshi' ? o.labels.heikinAshi : null,
+      indicators: candle ? indicatorReadings(s.indicators.entries, idx, fmt) : [],
+    },
     o.labels,
     o.theme,
     o.priceDecimals,
-    priceFormatter(o.priceDecimals, o.locale),
+    fmt,
     o.locale,
   );
 }
