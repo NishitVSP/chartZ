@@ -1,6 +1,7 @@
 import type { ChartState } from '../chartState.ts';
 import { fitCanvas } from './canvas.ts';
 import { drawCrosshair } from './drawCrosshair.ts';
+import { drawDrawings } from './drawDrawings.ts';
 import { drawLastPrice, PULSE_MS } from './drawLastPrice.ts';
 import { drawMain } from './drawMain.ts';
 import type { Frame } from './frame.ts';
@@ -31,6 +32,7 @@ export function paintFrame(s: ChartState, t: PaintTarget, flags: Flags, now: num
   const overlayCtx = fitCanvas(t.overlayCanvas, s.width, s.height, t.dpr());
   overlayCtx.clearRect(0, 0, s.width, s.height);
   s.pulses = s.pulses.filter((p) => now - p < PULSE_MS);
+  if (s.series.count > 0) drawDrawings(overlayCtx, built.frame, { drawings: s.drawings, state: s.draw });
   if (s.series.forming) {
     drawLastPrice(overlayCtx, built.frame, {
       close: s.closeTween.value(now),

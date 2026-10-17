@@ -1,6 +1,6 @@
 {
   "name": "@zuttora/charts",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Zuttora's own canvas charting package: candlesticks, square corners, no runtime dependencies.",
   "license": "MIT",
   "type": "module",

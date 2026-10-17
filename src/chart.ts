@@ -1,4 +1,5 @@
 import type { Chart, ChartEvents, ChartOptions, IndicatorSpec, Marker, PriceLine } from './core/types.ts';
+import { createDrawApi } from './drawApi.ts';
 import { Emitter } from './core/emitter.ts';
 import { buildDom } from './dom/root.ts';
 import { watchEnvironment } from './dom/environment.ts';
@@ -93,6 +94,16 @@ export function createChartCore(container: HTMLElement, options: ChartOptions): 
   });
 
   const animNow = perf;
+
+  const drawApi = createDrawApi({
+    s,
+    root,
+    events,
+    invalidate,
+    lastFrame: () => lastFrame,
+    now: animNow,
+    isDestroyed: () => destroyed,
+  });
 
   const chart: Chart = {
     setData(closed, forming, hasMore) {
@@ -203,6 +214,8 @@ export function createChartCore(container: HTMLElement, options: ChartOptions): 
       invalidateAll();
     },
 
+    ...drawApi.methods,
+
     scrollToLive() {
       host.scrollToLive();
     },
@@ -232,6 +245,7 @@ export function createChartCore(container: HTMLElement, options: ChartOptions): 
   const host = createHost({
     root,
     state: s,
+    draw: drawApi.controller,
     events,
     invalidate,
     invalidateAll,

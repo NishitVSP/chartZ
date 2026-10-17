@@ -70,6 +70,10 @@ export interface Marker {
   tooltip?: string;
 }
 
+import type { Drawing, DrawingTool } from './drawings.ts';
+
+export type { Drawing, DrawingKind, DrawingTool, Point } from './drawings.ts';
+
 export type IndicatorSpec =
   | { id: string; type: 'sma'; period: number; color: string }
   | { id: string; type: 'ema'; period: number; color: string }
@@ -86,6 +90,14 @@ export interface ChartEvents {
   liveChange: (atLive: boolean) => void;
   /** The candle under the crosshair, or null when the crosshair hides. */
   crosshair: (candle: Candle | null) => void;
+  /** A drawing was made, moved, recoloured, re-worded or deleted (not while it is still being dragged). */
+  drawingsChange: (drawings: readonly Drawing[]) => void;
+  /** The picked drawing changed (its id), or nothing is picked (null). */
+  selectionChange: (id: string | null) => void;
+  /** How far the trader is into drawing, or null when no tool is armed. */
+  drawProgress: (info: { tool: DrawingTool; placed: number; needed: number } | null) => void;
+  /** A note was just made or double-tapped: ask for its words, then `updateDrawing(id, { text })`. */
+  drawingEdit: (drawing: Drawing) => void;
 }
 
 export interface Chart {
@@ -102,6 +114,18 @@ export interface Chart {
   setMarkers(markers: readonly Marker[]): void;
   /** The indicators to show. Diffed by `id`: one that is unchanged keeps its state. */
   setIndicators(specs: readonly IndicatorSpec[]): void;
+  /** Arm a drawing tool (the next taps place its points), or null for none. */
+  setDrawingTool(tool: DrawingTool | null): void;
+  /** Put a saved list on the chart (a new contract, or a restored page). Replaces what is there; emits nothing. */
+  setDrawings(drawings: readonly Drawing[]): void;
+  getDrawings(): Drawing[];
+  /** Change a drawing's words (a note) or colour. */
+  updateDrawing(id: string, patch: { text?: string; color?: string }): void;
+  /** Remove the picked drawing. */
+  deleteSelected(): void;
+  clearDrawings(): void;
+  /** The colour of the next drawing, and of the picked one. */
+  setDrawingColor(color: string): void;
   scrollToLive(): void;
   /** Fit every loaded candle into view. */
   fitAll(): void;

@@ -2,6 +2,7 @@ import type { ChartEvents } from './core/types.ts';
 import type { Emitter } from './core/emitter.ts';
 import { crosshairCandle } from './dom/legendSync.ts';
 import type { ChartState } from './chartState.ts';
+import type { DrawController } from './draw/controller.ts';
 import type { Frame, Layout } from './render/frame.ts';
 import { SCROLL_TWEEN_MS } from './render/frameBuilder.ts';
 
@@ -9,6 +10,7 @@ import { SCROLL_TWEEN_MS } from './render/frameBuilder.ts';
 export interface ChartHost {
   root: HTMLElement;
   state: ChartState;
+  draw: DrawController;
   /** Move the crosshair to a pixel position in the plot, or hide it with null. */
   setCrosshair(pos: { x: number; y: number } | null): void;
   /** The view changed (pan, zoom, reset): redraw and check the events. */
@@ -26,6 +28,7 @@ export interface ChartHost {
 export interface HostDeps {
   root: HTMLElement;
   state: ChartState;
+  draw: DrawController;
   events: Emitter<ChartEvents>;
   invalidate(layer: 'main' | 'overlay'): void;
   invalidateAll(): void;
@@ -41,6 +44,7 @@ export function createHost(d: HostDeps): ChartHost & { dispose(): void } {
   return {
     root: d.root,
     state: s,
+    draw: d.draw,
     setCrosshair(pos) {
       if (d.isDestroyed()) return;
       const frame = d.lastFrame();
