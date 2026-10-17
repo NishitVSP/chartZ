@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>chartZ demo</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #12100E; color: #F3EDE2; font: 13px "IBM Plex Mono", monospace; }
+    body { display: flex; flex-direction: column; }
+    header { display: flex; gap: 6px; padding: 6px 8px; flex-wrap: wrap; border-bottom: 1px solid #38312A; }
+    button { background: #12100E; color: #F3EDE2; border: 1px solid #38312A; border-radius: 0; padding: 4px 8px; font: inherit; cursor: pointer; }
+    button[aria-pressed="true"] { background: #FF3D7F; color: #12100E; border-color: #FF3D7F; }
+    #chart { flex: 1; min-height: 0; }
+    #info { margin-left: auto; color: #91887A; align-self: center; }
+  </style>
+</head>
+<body>
+  <header id="bar"></header>
+  <div id="chart"></div>
+  <script type="module">
+    import { createChart, zuttoraTheme, INTERVAL_MS, bucketStart, IST_OFFSET_MS } from '../dist/index.js';
+
+    const params = new URLSearchParams(location.search);
+    let intervalId = params.get('interval') || '1m';
+    let type = params.get('type') || 'candles';
+    const count = Number(params.get('count') || 500);
+    const tickMs = Number(params.get('tick') || 200);
+
+    // A random walk of 1-minute candles that ends now.
+    let price = 231.8;
+    const base = [];
+    const now = Date.now();
+    const lastSlot = bucketStart(now, INTERVAL_MS['1m']);
+    const need = count * 400; // enough 1m candles for 6h slots
+    for (let i = need; i > 0; i--) {
+      const o = price;
+      let h = o, l = o, c = o;
+      for (let k = 0; k < 6; k++) {
+        c = Math.max(1, Math.round((c + (Math.random() - 0.5) * 0.9) * 20) / 20);
+        h = Math.max(h, c); l = Math.min(l, c);
+      }
+      base.push({ t: lastSlot - i * 60000, o, h, l, c });
+      price = c;
+    }
+
+    function aggregate(ms) {
+      const out = [];
+      for (const k of base) {
+        const t = bucketStart(k.t, ms);
+        const last = out[out.length - 1];
+        if (last && last.t === t) { last.h = Math.max(last.h, k.h); last.l = Math.min(last.l, k.l); last.c = k.c; }
+        else out.push({ ...k, t });
+      }
+      return out.slice(-count);
+    }
+
+    const chart = createChart(document.getElementById('chart'), {
+      intervalMs: INTERVAL_MS[intervalId], tzOffsetMs: IST_OFFSET_MS, priceDecimals: 2, minMove: 0.05,
+      type, theme: { ...zuttoraTheme }, ariaLabel: 'Demo chart',
+    });
+    window.chart = chart;
+
+    function load() {
+      const ms = INTERVAL_MS[intervalId];
+      chart.setOptions({ intervalMs: ms, type });
+      const all = aggregate(ms);
+      chart.setData(all.slice(0, -1), all[all.length - 1], false);
+      render();
+    }
+    chart.on('liveChange', (v) => { document.getElementById('info').textContent = v ? 'live' : 'scrolled back'; });
+
+    const bar = document.getElementById('bar');
+    function render() {
+      bar.textContent = '';
+      for (const id of Object.keys(INTERVAL_MS)) bar.append(btn(id, id === intervalId, () => { intervalId = id; load(); }));
+      for (const t of ['candles', 'line', 'area', 'heikinAshi']) bar.append(btn(t, t === type, () => { type = t; load(); }));
+      bar.append(btn('go live', false, () => chart.scrollToLive()), btn('fit all', false, () => chart.fitAll()));
+      const info = document.createElement('span'); info.id = 'info'; info.textContent = 'live'; bar.append(info);
+    }
+    function btn(label, pressed, fn) {
+      const b = document.createElement('button'); b.textContent = label; b.setAttribute('aria-pressed', String(pressed)); b.onclick = fn; return b;
+    }
+    load();
+
+    let p = price;
+    setInterval(() => {
+      p = Math.max(1, Math.round((p + (Math.random() - 0.5) * 0.6) * 20) / 20);
+      chart.applyTick(p, Date.now());
+    }, tickMs);
+  </script>
+</body>
+</html>
