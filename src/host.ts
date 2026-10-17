@@ -2,7 +2,7 @@ import type { ChartEvents } from './core/types.ts';
 import type { Emitter } from './core/emitter.ts';
 import { crosshairCandle } from './dom/legendSync.ts';
 import type { ChartState } from './chartState.ts';
-import type { Frame } from './render/frame.ts';
+import type { Frame, Layout } from './render/frame.ts';
 import { SCROLL_TWEEN_MS } from './render/frameBuilder.ts';
 
 /** What the interaction modules may do to the chart. */
@@ -17,6 +17,8 @@ export interface ChartHost {
   cancelAnimation(): void;
   invalidate(layer: 'main' | 'overlay'): void;
   scrollToLive(): void;
+  /** The layout of the last drawn frame, or null before the first one. */
+  layout(): Layout | null;
   /** Run `fn` when the chart is destroyed (remove listeners here). */
   addDisposer(fn: () => void): void;
 }
@@ -75,6 +77,9 @@ export function createHost(d: HostDeps): ChartHost & { dispose(): void } {
         s.rightAnimating = true;
       }
       d.invalidateAll();
+    },
+    layout() {
+      return d.lastFrame()?.layout ?? null;
     },
     addDisposer(fn) {
       disposers.push(fn);

@@ -75,7 +75,7 @@
       for (const id of Object.keys(INTERVAL_MS)) bar.append(btn(id, id === intervalId, () => { intervalId = id; load(); }));
       for (const t of ['candles', 'line', 'area', 'heikinAshi']) bar.append(btn(t, t === type, () => { type = t; load(); }));
       bar.append(btn('go live', false, () => chart.scrollToLive()), btn('fit all', false, () => chart.fitAll()));
-      const info = document.createElement('span'); info.id = 'info'; bar.append(info);
+      const info = document.createElement('span'); info.id = 'info'; info.textContent = 'live'; bar.append(info);
     }
     function btn(label, pressed, fn) {
       const b = document.createElement('button'); b.textContent = label; b.setAttribute('aria-pressed', String(pressed)); b.onclick = fn; return b;

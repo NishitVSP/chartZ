@@ -7,7 +7,6 @@ export type {
   ChartOptions,
   ChartTheme,
   ChartType,
-  IndicatorSpec,
   Marker,
   PriceLine,
   Time,
