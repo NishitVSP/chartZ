@@ -22,4 +22,4 @@ export type { IntervalId } from './core/time.ts';
 export { heikinAshi } from './core/heikinAshi.ts';
 export { zuttoraTheme } from './theme.ts';
 
-export const VERSION = 'zuttora-charts@0.3.0';
+export const VERSION = 'zuttora-charts@0.3.1';
