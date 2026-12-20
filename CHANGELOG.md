@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.3.1
+- Docs only: a new README (install, quick start, guide, full API tables, React example, screenshot) and npm metadata (repository, homepage, keywords). No code changes.
+
 ## 0.3.0
 - Drawing tools: horizontal line, trend line, ray, zone (rectangle), Fibonacci retracement, note and a ruler (`setDrawingTool`). Tap or click to place points, or press and drag; pick a drawing to move it, drag a point of it, recolour it or delete it. Drawings are held by time and price, so they stay put when the candle size changes. The host saves them (`drawingsChange`, `setDrawings`) and answers `drawingEdit` for a note's words.
 
